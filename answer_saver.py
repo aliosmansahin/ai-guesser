@@ -21,7 +21,7 @@ Fonksiyon 2 parametre alacak: cells ve answer,
 cells hücrelerin boyalı olması veya olmaması durumunu tutuyor,
 eğer boyalısa True, değilse False yani.
 
-Bir hücrenin durumuna cells[x, y] diyerek erişebilirsin
+Bir hücrenin durumuna cells[y, x] diyerek erişebilirsin
 (x: x koordinatında tam sayı, y: y koordinatında tam sayı).
 Ben kodda x ve y de 24 kare olacak şekilde gösteriyorum,
 yani max 23 diyerek alabilirsin. 24 yaparsan hata alırsın.
@@ -48,15 +48,15 @@ durumunu kontrol ederek halledebilirsin.
 Dosyaya verileri şu şekilde kaydetmeni istiyorum:
 En başa answer= şeklinde yazabilirsin.
 
-Sonrasında ise x,y=(1 veya 0) şeklinde yazabilirsin.
+Sonrasında ise y,x=(1 veya 0) şeklinde yazabilirsin.
 x ve y ise koordinatlar olacak.
 
 Örnek olarak:
 
 answer=3
 0,0=1
-1,0=1
-2,0=1
+0,1=1
+0,2=1
 
 diye devam eder.
 

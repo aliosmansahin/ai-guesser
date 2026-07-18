@@ -140,7 +140,7 @@ class Window:
         if not (x_in_grid < Window.grid_x and y_in_grid < Window.grid_y):
             return
 
-        Window.cells[x_in_grid, y_in_grid] = True
+        Window.cells[y_in_grid, x_in_grid] = True
 
         # Calculate boundries of rectangle #
         x0, y0 = x_in_grid * grid_width, y_in_grid * grid_height

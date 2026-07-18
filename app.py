@@ -21,7 +21,7 @@ if __name__ == "__main__":
 class App:
     @staticmethod
     def Init():
-        Window.CreateWindow()
+        Window.CreateWindow(None, None, None)
 
     @staticmethod
     def Run():

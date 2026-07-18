@@ -13,6 +13,8 @@ Bu dosya pencere sınıfını içerir.
 """
 
 import tkinter as tk
+from tkinter import ttk
+
 import numpy as np
 
 if __name__ == "__main__":
@@ -27,11 +29,15 @@ class Window:
     grid_x, grid_y = 24, 24
     cells: np.ndarray = None
     painting: bool = False
-    clear_button: tk.Button = None
     action_frame: tk.Frame = None
+    clear_button: tk.Button = None
+    answer_entry: tk.Entry = None
+    save_button: tk.Button = None
+    train_button: tk.Button = None
+    guess_button: tk.Button = None
 
     @staticmethod
-    def CreateWindow():
+    def CreateWindow(save_canvas_with_answer_callback: function, train_ai_with_data_callback: function, guess_number_callback: function):
         Window.root = tk.Tk()
 
         # Calculate initial position of window to center
@@ -57,12 +63,41 @@ class Window:
         Window.canvas.bind("<ButtonRelease-1>", Window.OnReleaseMouseLeft)
         Window.canvas.bind("<Motion>", Window.OnDragMouse)
 
+        # Container For Actions #
         Window.action_frame = tk.Frame(Window.root)
         Window.action_frame.grid(row=0, column=1, sticky="nsew")
         Window.root.columnconfigure(1, weight=1)
 
+        # Clear Button #
         Window.clear_button = tk.Button(Window.action_frame, text="Clear", command=Window.OnClearButtonClicked)
         Window.clear_button.pack(fill="x")
+
+        separator_clear = ttk.Separator(Window.action_frame, orient="horizontal")
+        separator_clear.pack(fill="x", pady=5)
+
+        # Create Answer Fields #
+        answer_label = ttk.Label(Window.action_frame, text="Right Answer")
+        answer_label.pack(anchor="w", padx=5)
+
+        Window.answer_entry = tk.Entry(Window.action_frame, bg="gray") #TODO: add checks (digit control, limit, etc...)
+        Window.answer_entry.pack(fill="x", padx=2)
+
+        # Window.save_button = tk.Button(Window.action_frame, text="Save Answer", command=save_canvas_with_answer_callback)
+        Window.save_button = tk.Button(Window.action_frame, text="Save Answer")
+        Window.save_button.pack(fill="x")
+
+        separator_answer = ttk.Separator(Window.action_frame, orient="horizontal")
+        separator_answer.pack(fill="x", pady=5)
+
+        # AI Fields #
+        # Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=train_ai_with_data_callback)
+        Window.train_button = tk.Button(Window.action_frame, text="Train AI")
+        Window.train_button.pack(fill="x")
+
+        # Window.guess_button = tk.Button(Window.action_frame, text="Guess Number", command=guess_number_callback)
+        Window.guess_button = tk.Button(Window.action_frame, text="Guess Number")
+        Window.guess_button.pack(fill="x")
+
 
     @staticmethod
     def MainLoop():
@@ -114,3 +149,13 @@ class Window:
     def OnClearButtonClicked():
         Window.cells = np.zeros((Window.grid_x, Window.grid_y), dtype=bool)
         Window.canvas.delete("cell")
+
+    @staticmethod
+    def SaveCanvasWithAnswer():
+        #TODO: add save logic
+        pass
+
+    @staticmethod
+    def TrainAIWithData():
+        #TODO: add train logic
+        pass

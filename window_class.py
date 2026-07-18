@@ -57,7 +57,7 @@ class Window:
         Window.canvas.bind("<ButtonRelease-1>", Window.OnReleaseMouseLeft)
         Window.canvas.bind("<Motion>", Window.OnDragMouse)
 
-        Window.action_frame = tk.Frame(Window.root, bg="red")
+        Window.action_frame = tk.Frame(Window.root)
         Window.action_frame.grid(row=0, column=1, sticky="nsew")
         Window.root.columnconfigure(1, weight=1)
 

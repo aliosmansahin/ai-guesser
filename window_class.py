@@ -27,6 +27,8 @@ class Window:
     grid_x, grid_y = 24, 24
     cells: np.ndarray = None
     painting: bool = False
+    clear_button: tk.Button = None
+    action_frame: tk.Frame = None
 
     @staticmethod
     def CreateWindow():
@@ -43,7 +45,7 @@ class Window:
 
         # Add Drawing Canvas #
         Window.canvas = tk.Canvas(Window.root, bg="black", width=Window.width, height=Window.height, highlightthickness=0, bd=0)
-        Window.canvas.grid(row=10, column=10, sticky="nsew", padx=0, pady=0)
+        Window.canvas.grid(row=0, column=0, sticky="nsew", padx=0, pady=0)
 
         Window.DrawGridLines()
 
@@ -54,6 +56,13 @@ class Window:
         Window.canvas.bind("<Button-1>", Window.OnClickMouseLeft)
         Window.canvas.bind("<ButtonRelease-1>", Window.OnReleaseMouseLeft)
         Window.canvas.bind("<Motion>", Window.OnDragMouse)
+
+        Window.action_frame = tk.Frame(Window.root, bg="red")
+        Window.action_frame.grid(row=0, column=1, sticky="nsew")
+        Window.root.columnconfigure(1, weight=1)
+
+        Window.clear_button = tk.Button(Window.action_frame, text="Clear", command=Window.OnClearButtonClicked)
+        Window.clear_button.pack(fill="x")
 
     @staticmethod
     def MainLoop():
@@ -96,5 +105,9 @@ class Window:
         x0, y0 = x_in_grid * grid_width, y_in_grid * grid_height
         x1, y1 = x0 + grid_width, y0 + grid_height
 
-        Window.canvas.create_rectangle(x0, y0, x1, y1, fill="white", outline="white")
+        Window.canvas.create_rectangle(x0, y0, x1, y1, fill="white", outline="white", tags="cell")
 
+    @staticmethod
+    def OnClearButtonClicked():
+        Window.cells = np.zeros((Window.grid_x, Window.grid_y), dtype=bool)
+        Window.canvas.delete("cell")

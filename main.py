@@ -14,8 +14,17 @@ Uygulama bu dosyadan çalıştırılmalıdır.
 
 """
 
+from app import App
+
 def main():
-    print("Hello World")
+    print("Application Initializing")
+    App.Init()
+    
+    print("Starting Main Loop")
+    App.Run()
+
+    print("Close Application")
+    App.Close()
 
 if __name__ == "__main__":
     main()

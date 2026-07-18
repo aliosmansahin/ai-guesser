@@ -13,6 +13,7 @@ Bu dosya tüm işlemleri yöneten uygulama sınıfını içerir.
 """
 
 from window_class import Window
+from answer_saver import SaveDataWithAnswer
 
 if __name__ == "__main__":
     print("Run main.py")
@@ -21,7 +22,7 @@ if __name__ == "__main__":
 class App:
     @staticmethod
     def Init():
-        Window.CreateWindow(None, None, None)
+        Window.CreateWindow(SaveDataWithAnswer, None, None)
 
     @staticmethod
     def Run():

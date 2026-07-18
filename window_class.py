@@ -17,6 +17,8 @@ from tkinter import ttk
 
 import numpy as np
 
+from typing import Callable
+
 if __name__ == "__main__":
     print("Run main.py")
     exit()
@@ -33,11 +35,12 @@ class Window:
     clear_button: tk.Button = None
     answer_entry: tk.Entry = None
     save_button: tk.Button = None
+    save_canvas_with_answer_func: Callable[[np.ndarray, int], None] = None
     train_button: tk.Button = None
     guess_button: tk.Button = None
 
     @staticmethod
-    def CreateWindow(save_canvas_with_answer_callback: function, train_ai_with_data_callback: function, guess_number_callback: function):
+    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: function, guess_number_callback: function):
         Window.root = tk.Tk()
 
         # Calculate initial position of window to center
@@ -82,8 +85,8 @@ class Window:
         Window.answer_entry = tk.Entry(Window.action_frame, bg="gray") #TODO: add checks (digit control, limit, etc...)
         Window.answer_entry.pack(fill="x", padx=2)
 
-        # Window.save_button = tk.Button(Window.action_frame, text="Save Answer", command=save_canvas_with_answer_callback)
-        Window.save_button = tk.Button(Window.action_frame, text="Save Answer")
+        Window.save_canvas_with_answer_func = save_canvas_with_answer_callback
+        Window.save_button = tk.Button(Window.action_frame, text="Save Answer", command=Window.OnSaveButtonClick)
         Window.save_button.pack(fill="x")
 
         separator_answer = ttk.Separator(Window.action_frame, orient="horizontal")
@@ -151,11 +154,13 @@ class Window:
         Window.canvas.delete("cell")
 
     @staticmethod
-    def SaveCanvasWithAnswer():
-        #TODO: add save logic
-        pass
+    def OnSaveButtonClick():
+        try:
+            answerStr = Window.answer_entry.get()
+            answer = int(answerStr)
 
-    @staticmethod
-    def TrainAIWithData():
-        #TODO: add train logic
-        pass
+            Window.save_canvas_with_answer_func(Window.cells, answer)
+        except:
+            print("Error saving data with answer")
+
+        

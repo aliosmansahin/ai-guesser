@@ -121,6 +121,8 @@ class Window:
     def OnClickMouseLeft(event: tk.Event) -> object:
         Window.painting = True
 
+        Window.AddCell(event.x, event.y)
+
     @staticmethod
     def OnReleaseMouseLeft(event: tk.Event) -> object:
         Window.painting = False
@@ -129,13 +131,15 @@ class Window:
     def OnDragMouse(event: tk.Event) -> object:
         if Window.painting == False:
             return
+        
+        Window.AddCell(event.x, event.y)
 
+    @staticmethod
+    def AddCell(mouse_x, mouse_y):
         # Calculate cell position from mouse position, then update cell status #
-        click_x, click_y = event.x, event.y
-
         grid_width, grid_height = Window.width // Window.grid_x, Window.height // Window.grid_y
 
-        x_in_grid, y_in_grid = click_x // grid_width, click_y // grid_height
+        x_in_grid, y_in_grid = mouse_x // grid_width, mouse_y // grid_height
 
         if not (x_in_grid < Window.grid_x and y_in_grid < Window.grid_y):
             return
@@ -147,6 +151,7 @@ class Window:
         x1, y1 = x0 + grid_width, y0 + grid_height
 
         Window.canvas.create_rectangle(x0, y0, x1, y1, fill="white", outline="white", tags="cell")
+
 
     @staticmethod
     def OnClearButtonClicked():

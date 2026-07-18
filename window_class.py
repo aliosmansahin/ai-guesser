@@ -99,6 +99,9 @@ class Window:
 
         x_in_grid, y_in_grid = click_x // grid_width, click_y // grid_height
 
+        if not (x_in_grid < Window.grid_x and y_in_grid < Window.grid_y):
+            return
+
         Window.cells[x_in_grid, y_in_grid] = True
 
         # Calculate boundries of rectangle #

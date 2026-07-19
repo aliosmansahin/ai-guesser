@@ -146,7 +146,7 @@ class Window:
 
         x_in_grid, y_in_grid = mouse_x // grid_width, mouse_y // grid_height
 
-        if not (x_in_grid < Window.grid_x and y_in_grid < Window.grid_y):
+        if not (x_in_grid < Window.grid_x and y_in_grid < Window.grid_y and x_in_grid >= 0 and y_in_grid >= 0):
             return
         
         Window.ApplyBresenham(x_in_grid, y_in_grid, grid_width, grid_height)

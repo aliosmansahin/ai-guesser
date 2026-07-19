@@ -38,6 +38,7 @@ class Window:
     save_canvas_with_answer_func: Callable[[np.ndarray, int], None] = None
     train_button: tk.Button = None
     guess_button: tk.Button = None
+    last_selected_grid_x, last_selected_grid_y = None, None
 
     @staticmethod
     def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: function, guess_number_callback: function):
@@ -82,11 +83,12 @@ class Window:
         answer_label = ttk.Label(Window.action_frame, text="Right Answer")
         answer_label.pack(anchor="w", padx=5)
 
-        Window.answer_entry = tk.Entry(Window.action_frame, bg="gray") #TODO: add checks (digit control, limit, etc...)
+        entry_vcmd = Window.root.register(Window.ValidateSaveAnswerText)
+        Window.answer_entry = tk.Entry(Window.action_frame, bg="gray", validate="key", validatecommand=(entry_vcmd, "%P"))
         Window.answer_entry.pack(fill="x", padx=2)
 
         Window.save_canvas_with_answer_func = save_canvas_with_answer_callback
-        Window.save_button = tk.Button(Window.action_frame, text="Save Answer", command=Window.OnSaveButtonClick)
+        Window.save_button = tk.Button(Window.action_frame, text="Save Answer", command=Window.OnSaveButtonClick, state="disabled")
         Window.save_button.pack(fill="x")
 
         separator_answer = ttk.Separator(Window.action_frame, orient="horizontal")
@@ -121,10 +123,13 @@ class Window:
     def OnClickMouseLeft(event: tk.Event) -> object:
         Window.painting = True
 
-        Window.AddCell(event.x, event.y)
+        Window.HandleFillingCell(event.x, event.y)
 
     @staticmethod
     def OnReleaseMouseLeft(event: tk.Event) -> object:
+        Window.last_selected_grid_x = None
+        Window.last_selected_grid_y = None
+
         Window.painting = False
 
     @staticmethod
@@ -132,26 +137,29 @@ class Window:
         if Window.painting == False:
             return
         
-        Window.AddCell(event.x, event.y)
+        Window.HandleFillingCell(event.x, event.y)
 
     @staticmethod
-    def AddCell(mouse_x, mouse_y):
+    def HandleFillingCell(mouse_x, mouse_y):
         # Calculate cell position from mouse position, then update cell status #
         grid_width, grid_height = Window.width // Window.grid_x, Window.height // Window.grid_y
 
         x_in_grid, y_in_grid = mouse_x // grid_width, mouse_y // grid_height
 
-        if not (x_in_grid < Window.grid_x and y_in_grid < Window.grid_y):
+        if not (x_in_grid < Window.grid_x and y_in_grid < Window.grid_y and x_in_grid >= 0 and y_in_grid >= 0):
             return
-
-        Window.cells[y_in_grid, x_in_grid] = True
+        
+        Window.ApplyBresenham(x_in_grid, y_in_grid, grid_width, grid_height)
+    
+    @staticmethod
+    def AddCell(x_pos_grid: int, y_pos_grid: int, grid_width: int, grid_height: int):
+        Window.cells[y_pos_grid, x_pos_grid] = True
 
         # Calculate boundries of rectangle #
-        x0, y0 = x_in_grid * grid_width, y_in_grid * grid_height
+        x0, y0 = x_pos_grid * grid_width, y_pos_grid * grid_height
         x1, y1 = x0 + grid_width, y0 + grid_height
 
         Window.canvas.create_rectangle(x0, y0, x1, y1, fill="white", outline="white", tags="cell")
-
 
     @staticmethod
     def OnClearButtonClicked():
@@ -167,5 +175,52 @@ class Window:
             Window.save_canvas_with_answer_func(Window.cells, answer)
         except:
             print("Error saving data with answer")
+
+    @staticmethod
+    def ValidateSaveAnswerText(answerToValidate: str):
+        if answerToValidate == "":
+            Window.save_button.config(state="disabled")
+            return True
+        
+        if answerToValidate.isdigit() and len(answerToValidate) == 1:
+            Window.save_button.config(state="active")
+            return True
+        
+        if len(answerToValidate) <= 1:
+            Window.save_button.config(state="disabled")
+        
+        return False
+    
+    def ApplyBresenham(current_grid_x: int, current_grid_y: int, grid_width: int, grid_height: int):
+        if Window.last_selected_grid_x is None:
+            Window.last_selected_grid_x = current_grid_x
+            Window.last_selected_grid_y = current_grid_y
+
+        # Bresenham Algorithm #
+        x0, y0 = Window.last_selected_grid_x, Window.last_selected_grid_y
+        x1, y1 = current_grid_x, current_grid_y
+
+        dx = abs(x1 - x0)
+        dy = abs(y1 - y0)
+
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        err = dx - dy
+
+        while True:
+            Window.AddCell(x0, y0, grid_width, grid_height)
+
+            if x0 == x1 and y0 == y1:
+                break
+
+            e2 = 2 * err
+            if e2 > -dy:
+                err -= dy
+                x0 += sx
+            if e2 < dx:
+                err += dx
+                y0 += sy
+        
+        Window.last_selected_grid_x, Window.last_selected_grid_y = current_grid_x, current_grid_y
 
         

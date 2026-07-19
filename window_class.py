@@ -82,11 +82,12 @@ class Window:
         answer_label = ttk.Label(Window.action_frame, text="Right Answer")
         answer_label.pack(anchor="w", padx=5)
 
-        Window.answer_entry = tk.Entry(Window.action_frame, bg="gray") #TODO: add checks (digit control, limit, etc...)
+        entry_vcmd = Window.root.register(Window.ValidateSaveAnswerText)
+        Window.answer_entry = tk.Entry(Window.action_frame, bg="gray", validate="key", validatecommand=(entry_vcmd, "%P"))
         Window.answer_entry.pack(fill="x", padx=2)
 
         Window.save_canvas_with_answer_func = save_canvas_with_answer_callback
-        Window.save_button = tk.Button(Window.action_frame, text="Save Answer", command=Window.OnSaveButtonClick)
+        Window.save_button = tk.Button(Window.action_frame, text="Save Answer", command=Window.OnSaveButtonClick, state="disabled")
         Window.save_button.pack(fill="x")
 
         separator_answer = ttk.Separator(Window.action_frame, orient="horizontal")
@@ -168,4 +169,18 @@ class Window:
         except:
             print("Error saving data with answer")
 
+    @staticmethod
+    def ValidateSaveAnswerText(answerToValidate: str):
+        if answerToValidate == "":
+            Window.save_button.config(state="disabled")
+            return True
+        
+        if answerToValidate.isdigit() and len(answerToValidate) == 1:
+            Window.save_button.config(state="active")
+            return True
+        
+        if len(answerToValidate) <= 1:
+            Window.save_button.config(state="disabled")
+        
+        return False
         

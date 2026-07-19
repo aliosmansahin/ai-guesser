@@ -41,7 +41,7 @@ class Window:
     last_selected_grid_x, last_selected_grid_y = None, None
 
     @staticmethod
-    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: function, guess_number_callback: function):
+    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: Callable, guess_number_callback: Callable):
         Window.root = tk.Tk()
 
         # Calculate initial position of window to center

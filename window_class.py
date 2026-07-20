@@ -36,10 +36,14 @@ class Window:
     answer_entry: tk.Entry = None
     save_button: tk.Button = None
     save_canvas_with_answer_func: Callable[[np.ndarray, int], None] = None
-    train_button: tk.Button = None
-    train_ai_with_data_func: Callable[[], None] = None
     guess_button: tk.Button = None
     guess_number_func: Callable[[np.ndarray], int] = None
+    train_button: tk.Button = None
+    train_ai_with_data_func: Callable[[], None] = None
+    save_train_button: tk.Button = None
+    save_train_func: Callable = None
+    load_last_train_button: tk.Button = None
+    load_last_train_func: Callable = None
     last_selected_grid_x, last_selected_grid_y = None, None
 
     @staticmethod
@@ -75,6 +79,9 @@ class Window:
         Window.root.columnconfigure(1, weight=1)
 
         # Clear Button #
+        panel_label = ttk.Label(Window.action_frame, text="Panel")
+        panel_label.pack(anchor="w", padx=5)
+
         Window.clear_button = tk.Button(Window.action_frame, text="Clear", command=Window.OnClearButtonClicked)
         Window.clear_button.pack(fill="x")
 
@@ -96,16 +103,33 @@ class Window:
         separator_answer = ttk.Separator(Window.action_frame, orient="horizontal")
         separator_answer.pack(fill="x", pady=5)
 
-        # AI Fields #
+        # AI Training Fields #
+        training_label = ttk.Label(Window.action_frame, text="Training")
+        training_label.pack(anchor="w", padx=5)
+
         Window.train_ai_with_data_func = train_ai_with_data_callback
-        Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=Window.OnTrainButtonClick)
+        Window.train_button = tk.Button(Window.action_frame, text="Train AI",)
         Window.train_button.pack(fill="x")
+
+        Window.save_train_button = tk.Button(Window.action_frame, text="Save This Train",)
+        Window.save_train_button.pack(fill="x")
+
+        Window.load_last_train_button = tk.Button(Window.action_frame, text="Load Last Train",)
+        Window.load_last_train_button.pack(fill="x")
+
+        separator_training = ttk.Separator(Window.action_frame, orient="horizontal")
+        separator_training.pack(fill="x", pady=5)
+
+        # AI Guesser Fields #
+        prediction_label = ttk.Label(Window.action_frame, text="Prediction")
+        prediction_label.pack(anchor="w", padx=5)
 
         Window.guess_number_func = guess_number_callback
         Window.guess_button = tk.Button(Window.action_frame, text="Guess Number", command=Window.OnGuessButtonClick)
         Window.guess_button.pack(fill="x")
 
-
+        Window.guess_result_label = tk.Label(Window.action_frame, text="")
+        Window.guess_result_label.pack(anchor="w", padx=5)
     @staticmethod
     def MainLoop():
 

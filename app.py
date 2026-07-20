@@ -23,7 +23,7 @@ if __name__ == "__main__":
 class App:
     @staticmethod
     def Init():
-        Window.CreateWindow(SaveDataWithAnswer, ModelManager.BuildAndTrain, ModelManager.Predict)
+        Window.CreateWindow(SaveDataWithAnswer, ModelManager.BuildAndTrain, ModelManager.Predict, ModelManager.SaveTrain, ModelManager.LoadLastTrain)
 
     @staticmethod
     def Run():

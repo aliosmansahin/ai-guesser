@@ -41,13 +41,13 @@ class Window:
     train_button: tk.Button = None
     train_ai_with_data_func: Callable[[], None] = None
     save_train_button: tk.Button = None
-    save_train_func: Callable = None
+    save_train_func: Callable[[], bool] = None
     load_last_train_button: tk.Button = None
-    load_last_train_func: Callable = None
+    load_last_train_func: Callable[[], bool] = None
     last_selected_grid_x, last_selected_grid_y = None, None
 
     @staticmethod
-    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: Callable[[], None], guess_number_callback: Callable[[np.ndarray], int]):
+    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: Callable[[], None], guess_number_callback: Callable[[np.ndarray], int], save_train_callback: Callable[[], bool], load_last_train_callback: Callable[[], bool]):
         Window.root = tk.Tk()
 
         # Calculate initial position of window to center
@@ -108,13 +108,15 @@ class Window:
         training_label.pack(anchor="w", padx=5)
 
         Window.train_ai_with_data_func = train_ai_with_data_callback
-        Window.train_button = tk.Button(Window.action_frame, text="Train AI",)
+        Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=Window.OnTrainButtonClick)
         Window.train_button.pack(fill="x")
 
-        Window.save_train_button = tk.Button(Window.action_frame, text="Save This Train",)
+        Window.save_train_func = save_train_callback
+        Window.save_train_button = tk.Button(Window.action_frame, text="Save This Train", command=Window.OnSaveThisTrainButtonClick)
         Window.save_train_button.pack(fill="x")
 
-        Window.load_last_train_button = tk.Button(Window.action_frame, text="Load Last Train",)
+        Window.load_last_train_func = load_last_train_callback
+        Window.load_last_train_button = tk.Button(Window.action_frame, text="Load Last Train", command=Window.OnLoadLastTrainButtonClick)
         Window.load_last_train_button.pack(fill="x")
 
         separator_training = ttk.Separator(Window.action_frame, orient="horizontal")
@@ -206,8 +208,25 @@ class Window:
     def OnTrainButtonClick():
         Window.train_ai_with_data_func()
 
+    @staticmethod
     def OnGuessButtonClick():
-        print(f"Guessed: {Window.guess_number_func(Window.cells)}")
+        result: int = Window.guess_number_func(Window.cells)
+
+        if result == -1:
+            print("Failed")
+            return
+
+        print(f"Guessed: {result}")
+
+        Window.guess_result_label.config(text=f"Guessed: {result}")
+
+    @staticmethod
+    def OnSaveThisTrainButtonClick():
+        Window.save_train_func()
+
+    @staticmethod
+    def OnLoadLastTrainButtonClick():
+        Window.load_last_train_func()
 
     @staticmethod
     def ValidateSaveAnswerText(answerToValidate: str):

@@ -15,6 +15,7 @@ Bu dosya yapay zeka modelini barındırır.
 import tensorflow as tf
 from keras import layers, models, datasets
 import numpy as np
+import os
 
 if __name__ == "__main__":
     print("Run main.py")
@@ -23,6 +24,7 @@ if __name__ == "__main__":
 class ModelManager:
     model = None
     GRID_SIZE: int = 28
+    MODEL_PATH = "mnist_model.keras"
 
     @staticmethod
     def BuildAndTrain():
@@ -68,6 +70,36 @@ class ModelManager:
         ModelManager.model.fit(x_train, y_train, epochs=3, validation_data=(x_test, y_test))
         print("Training done")
 
+    def LoadLastTrain() -> bool:
+        if os.path.exists(ModelManager.MODEL_PATH):
+            print(f"Loading last saved train from {ModelManager.MODEL_PATH}")
+            try:
+                ModelManager.model = models.load_model(ModelManager.MODEL_PATH)
+                print("Loaded last saved train")
+                
+                return True
+
+            except Exception as e:
+                print(f"Error: Failed to load last saved train -> {e}")
+        else:
+            print(f"Error: No last saved train found")
+
+        return False
+    
+    def SaveTrain() -> bool:
+        if ModelManager.model == None:
+            print("Error: The model is not trained")
+            return False
+
+        try:
+            ModelManager.model.save(ModelManager.MODEL_PATH)
+            print(f"Model train saved to path: {ModelManager.MODEL_PATH}")
+
+            return True
+        except Exception as e:
+            print(f"Failed to save model train: {e}")
+
+        return False
 
     @staticmethod
     def Predict(matrix: np.ndarray) -> int:

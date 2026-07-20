@@ -28,7 +28,7 @@ class Window:
     width, height = 480, 480
     extra = 120 # This space is for buttons, texts, etc...
     canvas: tk.Canvas = None
-    grid_x, grid_y = 24, 24
+    grid_x, grid_y = 28, 28
     cells: np.ndarray = None
     painting: bool = False
     action_frame: tk.Frame = None
@@ -37,11 +37,13 @@ class Window:
     save_button: tk.Button = None
     save_canvas_with_answer_func: Callable[[np.ndarray, int], None] = None
     train_button: tk.Button = None
+    train_ai_with_data_func: Callable[[], None] = None
     guess_button: tk.Button = None
+    guess_number_func: Callable[[np.ndarray], int] = None
     last_selected_grid_x, last_selected_grid_y = None, None
 
     @staticmethod
-    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: Callable, guess_number_callback: Callable):
+    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: Callable[[], None], guess_number_callback: Callable[[np.ndarray], int]):
         Window.root = tk.Tk()
 
         # Calculate initial position of window to center
@@ -95,12 +97,12 @@ class Window:
         separator_answer.pack(fill="x", pady=5)
 
         # AI Fields #
-        # Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=train_ai_with_data_callback)
-        Window.train_button = tk.Button(Window.action_frame, text="Train AI")
+        Window.train_ai_with_data_func = train_ai_with_data_callback
+        Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=Window.OnTrainButtonClick)
         Window.train_button.pack(fill="x")
 
-        # Window.guess_button = tk.Button(Window.action_frame, text="Guess Number", command=guess_number_callback)
-        Window.guess_button = tk.Button(Window.action_frame, text="Guess Number")
+        Window.guess_number_func = guess_number_callback
+        Window.guess_button = tk.Button(Window.action_frame, text="Guess Number", command=Window.OnGuessButtonClick)
         Window.guess_button.pack(fill="x")
 
 
@@ -175,6 +177,13 @@ class Window:
             Window.save_canvas_with_answer_func(Window.cells, answer)
         except:
             print("Error saving data with answer")
+
+    @staticmethod
+    def OnTrainButtonClick():
+        Window.train_ai_with_data_func()
+
+    def OnGuessButtonClick():
+        print(f"Guessed: {Window.guess_number_func(Window.cells)}")
 
     @staticmethod
     def ValidateSaveAnswerText(answerToValidate: str):

@@ -14,6 +14,7 @@ Bu dosya yapay zeka modelini barındırır.
 
 import tensorflow as tf
 from keras import layers, models, datasets
+import keras
 import numpy as np
 import os
 
@@ -30,20 +31,45 @@ class ModelManager:
     def BuildAndTrain():
         print("Building model...")
 
-        ModelManager.model = models.Sequential([
-            layers.Conv2D(32, (3, 3), activation="relu", input_shape=(ModelManager.GRID_SIZE, ModelManager.GRID_SIZE, 1)),
-            layers.MaxPooling2D((2, 2)),
+        data_augmentation = keras.Sequential([
+            layers.RandomRotation(0.05, fill_mode="constant", fill_value=0.0),
+            layers.RandomTranslation(height_factor=0.08, width_factor=0.08, fill_mode="constant", fill_value=0.0),
+            layers.RandomZoom(height_factor=(-0.05, 0.05), width_factor=(-0.05, 0.05), fill_mode="constant", fill_value=0.0)
+        ])
 
-            layers.Conv2D(64, (3, 3), activation="relu"),
-            layers.MaxPooling2D(2, 2),
+        ModelManager.model = models.Sequential([
+            layers.Input(shape=(ModelManager.GRID_SIZE, ModelManager.GRID_SIZE, 1)),
+
+            data_augmentation,
+
+            layers.Conv2D(32, (3, 3), padding="same", activation="relu"),
+            layers.BatchNormalization(),
+            layers.Conv2D(32, (3, 3), padding="same", activation="relu"),
+            layers.BatchNormalization(),
+            layers.MaxPooling2D((2, 2)),
+            layers.Dropout(0.25),
+            
+            layers.Conv2D(64, (3, 3), padding="same", activation="relu"),
+            layers.BatchNormalization(),
+            layers.Conv2D(64, (3, 3), padding="same", activation="relu"),
+            layers.BatchNormalization(),
+            layers.MaxPooling2D((2, 2)),
+            layers.Dropout(0.25),
+            
+            layers.Conv2D(128, (3, 3), padding="same", activation="relu"),
+            layers.BatchNormalization(),
+            layers.MaxPooling2D((2, 2)),
+            layers.Dropout(0.3),
 
             layers.Flatten(),
-            layers.Dense(64, activation="relu"),
+            layers.Dense(128, activation="relu"),
+            layers.BatchNormalization(),
+            layers.Dropout(0.5),
             layers.Dense(10, activation="softmax")
         ])
 
         ModelManager.model.compile(
-            optimizer="adam",
+            optimizer=keras.optimizers.Adam(learning_rate=0.001),
             loss="sparse_categorical_crossentropy",
             metrics=["accuracy"]
         )
@@ -67,7 +93,21 @@ class ModelManager:
         x_test = x_test.reshape(-1, ModelManager.GRID_SIZE, ModelManager.GRID_SIZE, 1).astype("float32") / 255.0
 
         print("Training model...")
-        ModelManager.model.fit(x_train, y_train, epochs=3, validation_data=(x_test, y_test))
+
+        early_stopping = tf.keras.callbacks.EarlyStopping(
+            monitor="val_loss",
+            patience=3,
+            restore_best_weights=True
+        )
+        
+        ModelManager.model.fit(
+            x_train, y_train,
+            epochs=15,
+            batch_size=64,
+            validation_data=(x_test, y_test),
+            callbacks=[early_stopping]
+        )
+        
         print("Training done")
 
     def LoadLastTrain() -> bool:

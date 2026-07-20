@@ -23,8 +23,8 @@ eğer boyalısa True, değilse False yani.
 
 Bir hücrenin durumuna cells[y, x] diyerek erişebilirsin
 (x: x koordinatında tam sayı, y: y koordinatında tam sayı).
-Ben kodda x ve y de 24 kare olacak şekilde gösteriyorum,
-yani max 23 diyerek alabilirsin. 24 yaparsan hata alırsın.
+Ben kodda x ve y de 28 kare olacak şekilde gösteriyorum,
+yani max 27 diyerek alabilirsin. 28 yaparsan hata alırsın.
 
 --------
 

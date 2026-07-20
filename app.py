@@ -14,6 +14,7 @@ Bu dosya tüm işlemleri yöneten uygulama sınıfını içerir.
 
 from window_class import Window
 from answer_saver import SaveDataWithAnswer
+from model_manager import ModelManager
 
 if __name__ == "__main__":
     print("Run main.py")
@@ -22,7 +23,7 @@ if __name__ == "__main__":
 class App:
     @staticmethod
     def Init():
-        Window.CreateWindow(SaveDataWithAnswer, None, None)
+        Window.CreateWindow(SaveDataWithAnswer, ModelManager.BuildAndTrain, ModelManager.Predict, ModelManager.SaveTrain, ModelManager.LoadLastTrain)
 
     @staticmethod
     def Run():

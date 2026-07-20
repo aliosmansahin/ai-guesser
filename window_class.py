@@ -28,7 +28,7 @@ class Window:
     width, height = 480, 480
     extra = 120 # This space is for buttons, texts, etc...
     canvas: tk.Canvas = None
-    grid_x, grid_y = 24, 24
+    grid_x, grid_y = 28, 28
     cells: np.ndarray = None
     painting: bool = False
     action_frame: tk.Frame = None
@@ -36,12 +36,18 @@ class Window:
     answer_entry: tk.Entry = None
     save_button: tk.Button = None
     save_canvas_with_answer_func: Callable[[np.ndarray, int], None] = None
-    train_button: tk.Button = None
     guess_button: tk.Button = None
+    guess_number_func: Callable[[np.ndarray], int] = None
+    train_button: tk.Button = None
+    train_ai_with_data_func: Callable[[], None] = None
+    save_train_button: tk.Button = None
+    save_train_func: Callable[[], bool] = None
+    load_last_train_button: tk.Button = None
+    load_last_train_func: Callable[[], bool] = None
     last_selected_grid_x, last_selected_grid_y = None, None
 
     @staticmethod
-    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: function, guess_number_callback: function):
+    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: Callable[[], None], guess_number_callback: Callable[[np.ndarray], int], save_train_callback: Callable[[], bool], load_last_train_callback: Callable[[], bool]):
         Window.root = tk.Tk()
 
         # Calculate initial position of window to center
@@ -73,6 +79,9 @@ class Window:
         Window.root.columnconfigure(1, weight=1)
 
         # Clear Button #
+        panel_label = ttk.Label(Window.action_frame, text="Panel")
+        panel_label.pack(anchor="w", padx=5)
+
         Window.clear_button = tk.Button(Window.action_frame, text="Clear", command=Window.OnClearButtonClicked)
         Window.clear_button.pack(fill="x")
 
@@ -94,16 +103,35 @@ class Window:
         separator_answer = ttk.Separator(Window.action_frame, orient="horizontal")
         separator_answer.pack(fill="x", pady=5)
 
-        # AI Fields #
-        # Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=train_ai_with_data_callback)
-        Window.train_button = tk.Button(Window.action_frame, text="Train AI")
+        # AI Training Fields #
+        training_label = ttk.Label(Window.action_frame, text="Training")
+        training_label.pack(anchor="w", padx=5)
+
+        Window.train_ai_with_data_func = train_ai_with_data_callback
+        Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=Window.OnTrainButtonClick)
         Window.train_button.pack(fill="x")
 
-        # Window.guess_button = tk.Button(Window.action_frame, text="Guess Number", command=guess_number_callback)
-        Window.guess_button = tk.Button(Window.action_frame, text="Guess Number")
+        Window.save_train_func = save_train_callback
+        Window.save_train_button = tk.Button(Window.action_frame, text="Save This Train", command=Window.OnSaveThisTrainButtonClick)
+        Window.save_train_button.pack(fill="x")
+
+        Window.load_last_train_func = load_last_train_callback
+        Window.load_last_train_button = tk.Button(Window.action_frame, text="Load Last Train", command=Window.OnLoadLastTrainButtonClick)
+        Window.load_last_train_button.pack(fill="x")
+
+        separator_training = ttk.Separator(Window.action_frame, orient="horizontal")
+        separator_training.pack(fill="x", pady=5)
+
+        # AI Guesser Fields #
+        prediction_label = ttk.Label(Window.action_frame, text="Prediction")
+        prediction_label.pack(anchor="w", padx=5)
+
+        Window.guess_number_func = guess_number_callback
+        Window.guess_button = tk.Button(Window.action_frame, text="Guess Number", command=Window.OnGuessButtonClick)
         Window.guess_button.pack(fill="x")
 
-
+        Window.guess_result_label = tk.Label(Window.action_frame, text="")
+        Window.guess_result_label.pack(anchor="w", padx=5)
     @staticmethod
     def MainLoop():
 
@@ -175,6 +203,30 @@ class Window:
             Window.save_canvas_with_answer_func(Window.cells, answer)
         except:
             print("Error saving data with answer")
+
+    @staticmethod
+    def OnTrainButtonClick():
+        Window.train_ai_with_data_func()
+
+    @staticmethod
+    def OnGuessButtonClick():
+        result: int = Window.guess_number_func(Window.cells)
+
+        if result == -1:
+            print("Failed")
+            return
+
+        print(f"Guessed: {result}")
+
+        Window.guess_result_label.config(text=f"Guessed: {result}")
+
+    @staticmethod
+    def OnSaveThisTrainButtonClick():
+        Window.save_train_func()
+
+    @staticmethod
+    def OnLoadLastTrainButtonClick():
+        Window.load_last_train_func()
 
     @staticmethod
     def ValidateSaveAnswerText(answerToValidate: str):

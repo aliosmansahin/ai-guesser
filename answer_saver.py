@@ -65,11 +65,34 @@ diye devam eder.
 
 
 import numpy as np
+from pathlib import Path
 
 if __name__ == "__main__":
     print("Run main.py")
     exit()
 
+def GetAvailableFileName():
+    id = 0
+
+    while True:
+        filePath = Path("answers/case_" + str(id) + ".txt")
+
+        # Checks if the path exists AND is a regular file (not a directory)
+        if filePath.is_file():
+            id += 1
+        else:
+            break
+
+    return "answers/case_" + str(id) + ".txt"
+
 def SaveDataWithAnswer(cells: np.ndarray, answer: int):
-    #TODO: Fonksiyonu yukarıdaki şekilde tamamla
-    pass
+    # Ensure folder existance
+    Path("answers/").mkdir(parents=True, exist_ok=True)
+
+    with open(GetAvailableFileName(), "w") as file:
+        file.write(f"{answer}\n")
+
+        for y in range(28):
+            for x in range(28):
+                state = cells[y, x]
+                file.write(f"{x} {y} {state}\n")

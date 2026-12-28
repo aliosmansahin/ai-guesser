@@ -28,7 +28,7 @@ class ModelManager:
     MODEL_PATH = "mnist_model.keras"
 
     @staticmethod
-    def BuildAndTrain():
+    def BuildAndTrain(custom_files_list_getter_callback):
         print("Building model...")
 
         data_augmentation = keras.Sequential([
@@ -81,7 +81,7 @@ class ModelManager:
         (x_train, y_train), (x_test, y_test) = mnist.load_data()
 
         # Load own dataset #
-        x_custom, y_custom = ModelManager.LoadCustomDataset()
+        x_custom, y_custom = ModelManager.LoadCustomDataset(custom_files_list_getter_callback)
 
         if len(x_custom) > 0:
             print(f"Including custom dataset with {len(x_custom)} drawings")
@@ -157,5 +157,42 @@ class ModelManager:
         return int(np.argmax(predictions[0]))
 
     @staticmethod
-    def LoadCustomDataset():
-        return [], [] #TODO: Return empty for now
+    def LoadCustomDataset(custom_files_list_getter_callback):
+        files = custom_files_list_getter_callback()
+
+        x_custom = []
+        y_custom = []
+
+        for filePath in files:
+            print(f"Loading custom answer file {filePath}")
+            try:
+                with open(filePath, "r") as file:
+                    answerStr = file.readline()
+
+                    if len(answerStr) == 0:
+                        continue
+
+                    answer = int(answerStr)
+
+                    sample = np.zeros((ModelManager.GRID_SIZE, ModelManager.GRID_SIZE), dtype=np.uint8)
+
+                    lineStr = file.readline()
+                    while len(lineStr) != 0:
+                        separated = lineStr.split(" ")
+                        x = int(separated[0])
+                        y = int(separated[1])
+                        state = int(separated[2])
+
+                        sample[y, x] = state * 255
+
+                        lineStr = file.readline()
+
+                    x_custom.append(sample)
+                    y_custom.append(answer)
+
+                    print(f"Custom file {filePath} loaded")
+            except:
+                print(f"{filePath} loading error")
+                continue
+
+        return np.array(x_custom, dtype=np.uint8), np.array(y_custom, dtype=np.uint8)

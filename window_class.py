@@ -47,7 +47,7 @@ class Window:
     last_selected_grid_x, last_selected_grid_y = None, None
 
     @staticmethod
-    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int], None], train_ai_with_data_callback: Callable[[], None], guess_number_callback: Callable[[np.ndarray], int], save_train_callback: Callable[[], bool], load_last_train_callback: Callable[[], bool]):
+    def CreateWindow(save_canvas_with_answer_callback: Callable[[np.ndarray, int, int, int], None], custom_files_list_getter_callback: Callable[[], None], train_ai_with_data_callback: Callable[[], None], guess_number_callback: Callable[[np.ndarray], int], save_train_callback: Callable[[], bool], load_last_train_callback: Callable[[], bool]):
         Window.root = tk.Tk()
 
         # Calculate initial position of window to center
@@ -108,6 +108,7 @@ class Window:
         training_label.pack(anchor="w", padx=5)
 
         Window.train_ai_with_data_func = train_ai_with_data_callback
+        Window.custom_files_list_getter_func = custom_files_list_getter_callback
         Window.train_button = tk.Button(Window.action_frame, text="Train AI", command=Window.OnTrainButtonClick)
         Window.train_button.pack(fill="x")
 
@@ -200,13 +201,13 @@ class Window:
             answerStr = Window.answer_entry.get()
             answer = int(answerStr)
 
-            Window.save_canvas_with_answer_func(Window.cells, answer)
+            Window.save_canvas_with_answer_func(Window.cells, answer, Window.grid_x, Window.grid_y)
         except:
             print("Error saving data with answer")
 
     @staticmethod
     def OnTrainButtonClick():
-        Window.train_ai_with_data_func()
+        Window.train_ai_with_data_func(Window.custom_files_list_getter_func)
 
     @staticmethod
     def OnGuessButtonClick():

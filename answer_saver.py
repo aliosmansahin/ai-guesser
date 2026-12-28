@@ -85,14 +85,24 @@ def GetAvailableFileName():
 
     return "answers/case_" + str(id) + ".txt"
 
-def SaveDataWithAnswer(cells: np.ndarray, answer: int):
+def SaveDataWithAnswer(cells: np.ndarray, answer: int, x_grid_size: int, y_grid_size: int):
     # Ensure folder existance
     Path("answers/").mkdir(parents=True, exist_ok=True)
 
     with open(GetAvailableFileName(), "w") as file:
         file.write(f"{answer}\n")
 
-        for y in range(28):
-            for x in range(28):
-                state = cells[y, x]
+        for y in range(y_grid_size):
+            for x in range(x_grid_size):
+                state = int(cells[y, x])
                 file.write(f"{x} {y} {state}\n")
+
+def GetAnswerFilesList():
+    folder = Path("answers/")
+
+    if not folder.exists():
+        return []
+
+    files = [(folder.name + "/" + f.name) for f in folder.iterdir() if f.is_file()]
+
+    return files
